@@ -5,7 +5,7 @@ export const categoryIdToSlug = {
   596: "menyentuh-bumi",
   512: "seremoni",
   215: "lagu",
-  9999: "aplikasi-meditasi",
+  1155: "aplikasi-meditasi",
   6: "sutra-utama",
   244: "kaligrafi",
   124: "artikel",
