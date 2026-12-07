@@ -100,7 +100,7 @@ export const praktikItems = [
     ),
   },
   {
-    id: "9999",
+    id: "1155",
     label: "Aplikasi Meditasi",
     subtitle: null,
     href: "/blog/aplikasi-meditasi",

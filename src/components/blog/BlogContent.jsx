@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/helper";
 import { categoryIdToSlug } from "@/lib/categorySlugs";
 
 // Define category order explicitly
-const categoryOrder = [7, 116, 596, 512, 215, 6, 244, 9999, 124, 165, 969, 4, 155, 907, 187];
+const categoryOrder = [7, 116, 596, 512, 215, 6, 244, 1155, 124, 165, 969, 4, 155, 907, 187];
 
 const categories = {
   7: {
@@ -66,14 +66,13 @@ const categories = {
       "Galeri kaligrafi mindfulness karya Thich Nhat Hanh dan praktisi lainnya. Setiap goresan mengandung kebijaksanaan dan ketenangan yang dapat menginspirasi praktik harian Anda.",
     style: "normal",
   },
-  9999: {
+  1155: {
     name: "Aplikasi Meditasi",
     color: "#717171",
     image: "/assets/kaligrafi.webp",
     subtitle:
       "Aplikasi dan alat bantu meditasi digital untuk mendukung praktik mindfulness Anda. Temukan berbagai sumber daya teknologi yang membantu perjalanan spiritual.",
     style: "normal",
-    specialPostId: 2087,
   },
   124: {
     name: "Artikel",
@@ -140,7 +139,6 @@ export default function BlogContent({ initialCategory = null }) {
   const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [aplikasiMeditasiPost, setAplikasiMeditasiPost] = useState(null);
   const postsPerPage = 9;
 
   // Sync activeCategory when initialCategory prop changes
@@ -151,14 +149,6 @@ export default function BlogContent({ initialCategory = null }) {
   const getHeroContent = () => {
     if (activeCategory && categories[activeCategory]) {
       const cat = categories[activeCategory];
-      if (activeCategory === "9999" && aplikasiMeditasiPost) {
-        return {
-          title: cat.name.toUpperCase(),
-          subtitle: cat.subtitle,
-          image: "/assets/kaligrafi.webp",
-          style: cat.style,
-        };
-      }
       return {
         title: cat.name.toUpperCase(),
         subtitle: cat.subtitle,
@@ -177,44 +167,19 @@ export default function BlogContent({ initialCategory = null }) {
 
   const heroContent = getHeroContent();
 
-  // Fetch the special article 2087 for Aplikasi Meditasi category
-  useEffect(() => {
-    const fetchAplikasiMeditasiPost = async () => {
-      try {
-        const data = await apiFetch("wp/posts/2087", { _embed: true });
-        setAplikasiMeditasiPost(data);
-      } catch (error) {
-        console.error("Error fetching Aplikasi Meditasi post:", error);
-      }
-    };
-    fetchAplikasiMeditasiPost();
-  }, []);
-
   useEffect(() => {
     const fetchPosts = async () => {
       setLoading(true);
       try {
-        if (activeCategory === "9999") {
-          if (aplikasiMeditasiPost) {
-            setPosts([aplikasiMeditasiPost]);
-            setTotalPages(1);
-          } else {
-            const data = await apiFetch("wp/posts/2087", { _embed: true });
-            setPosts([data]);
-            setTotalPages(1);
-            setAplikasiMeditasiPost(data);
-          }
-        } else {
-          const filter = {
-            _fields: "id,slug,title,excerpt,date,categories,jetpack_featured_media_url",
-            per_page: postsPerPage,
-            page: currentPage,
-            ...(activeCategory && { categories: activeCategory }),
-          };
-          const data = await apiFetch("wp/posts", filter);
-          setPosts(Array.isArray(data?.posts) ? data.posts : Array.isArray(data) ? data : []);
-          setTotalPages(data?.totalPages || 1);
-        }
+        const filter = {
+          _fields: "id,slug,title,excerpt,date,categories,jetpack_featured_media_url",
+          per_page: postsPerPage,
+          page: currentPage,
+          ...(activeCategory && { categories: activeCategory }),
+        };
+        const data = await apiFetch("wp/posts", filter);
+        setPosts(Array.isArray(data?.posts) ? data.posts : Array.isArray(data) ? data : []);
+        setTotalPages(data?.totalPages || 1);
       } catch (error) {
         console.error("Error fetching posts:", error);
       }
@@ -222,7 +187,7 @@ export default function BlogContent({ initialCategory = null }) {
     };
 
     fetchPosts();
-  }, [activeCategory, currentPage, aplikasiMeditasiPost]);
+  }, [activeCategory, currentPage]);
 
   // Reset to page 1 when category changes
   useEffect(() => {
