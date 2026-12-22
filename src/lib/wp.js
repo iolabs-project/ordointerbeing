@@ -2,13 +2,15 @@ const WP_URL = "https://cms.ordointerbeing.id/wp-json/wp/v2/";
 const CUSTOM_URL = "https://cms.ordointerbeing.id/wp-json/custom/v1/";
 const PVC_URL = "https://cms.ordointerbeing.id/wp-json/post-views-counter/";
 
-// Cache all WordPress API responses for 5 minutes (ISR)
-const FETCH_OPTIONS = { next: { revalidate: 60 } };
+// Cache all WordPress API responses for 60 seconds (ISR).
+// The options object must be created per call: Next's patched fetch does `delete init.next`
+// on it, so a shared constant loses its revalidate and pages get frozen until the next deploy.
+const wpFetch = (url) => fetch(url, { next: { revalidate: 60 } });
 
 export async function getPosts(filters = {}) {
   try {
     const query = new URLSearchParams(filters).toString();
-    const res = await fetch(`${WP_URL}posts?${query}`, FETCH_OPTIONS);
+    const res = await wpFetch(`${WP_URL}posts?${query}`);
     if (!res.ok) return { error: "Failed to fetch posts" };
 
     const data = await res.json();
@@ -27,7 +29,7 @@ export async function getPosts(filters = {}) {
 
 export async function getPostById(id) {
   try {
-    const res = await fetch(`${WP_URL}posts/${id}?_embed`, FETCH_OPTIONS);
+    const res = await wpFetch(`${WP_URL}posts/${id}?_embed`);
     if (!res.ok) return { error: "Failed to fetch post" };
     return await res.json();
   } catch (err) {
@@ -37,7 +39,7 @@ export async function getPostById(id) {
 
 export async function getPostBySlug(slug) {
   try {
-    const res = await fetch(`${WP_URL}posts?slug=${encodeURIComponent(slug)}&_embed`, FETCH_OPTIONS);
+    const res = await wpFetch(`${WP_URL}posts?slug=${encodeURIComponent(slug)}&_embed`);
     if (!res.ok) return { error: "Failed to fetch post" };
     const data = await res.json();
     if (!data || data.length === 0) return { error: "Post not found" };
@@ -49,7 +51,7 @@ export async function getPostBySlug(slug) {
 
 export async function getPostViews(id) {
   try {
-    const res = await fetch(`${PVC_URL}get-post-views/${id}`, FETCH_OPTIONS);
+    const res = await wpFetch(`${PVC_URL}get-post-views/${id}`);
     if (!res.ok) return 0;
     const data = await res.json();
     return typeof data === "number" ? data : 0;
@@ -60,7 +62,7 @@ export async function getPostViews(id) {
 
 export async function getMostViewedPosts() {
   try {
-    const res = await fetch(`${CUSTOM_URL}most-viewed`, FETCH_OPTIONS);
+    const res = await wpFetch(`${CUSTOM_URL}most-viewed`);
     if (!res.ok) return { error: "Failed to fetch most viewed posts" };
     return await res.json();
   } catch (err) {
@@ -71,7 +73,7 @@ export async function getMostViewedPosts() {
 export async function getEvents(filters = {}) {
   try {
     const query = new URLSearchParams(filters).toString();
-    const res = await fetch(`${CUSTOM_URL}events?${query}`, FETCH_OPTIONS);
+    const res = await wpFetch(`${CUSTOM_URL}events?${query}`);
     if (!res.ok) return { error: "Failed to fetch events" };
     return await res.json();
   } catch (err) {
@@ -81,7 +83,7 @@ export async function getEvents(filters = {}) {
 
 export async function getEventBySlug(slug) {
   try {
-    const res = await fetch(`${CUSTOM_URL}events/${slug}`, FETCH_OPTIONS);
+    const res = await wpFetch(`${CUSTOM_URL}events/${slug}`);
     if (!res.ok) return { error: "Failed to fetch event" };
     return await res.json();
   } catch (err) {
